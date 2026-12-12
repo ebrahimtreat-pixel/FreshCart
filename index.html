@@ -1,0 +1,429 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
+<title>FreshCart</title>
+<meta name="claude:search" content="A pre-order shop for hair care and body wash from a small Bahrain reseller. Browse As I Am hair products and Dr. Squatch body wash, build an order, choose cash on delivery, BENEFIT on delivery or pre-pay with BenefitPay, then send the order on WhatsApp. Clean teal and white look with product photos; similar to a small local online shop.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* Layout: sticky header, split hero with photo trio, 3-step strip, filterable product grid, checkout with live order summary. */
+:root{
+  --bg:#EDF4F5; --surface:#FFFFFF; --ink:#0D2833; --muted:#53707B; --line:#D3E2E5;
+  --accent:#0B7A85; --on-accent:#FFFFFF; --accent-soft:#DDF0F2;
+  --tag:#FFD84D; --on-tag:#2F2500; --danger:#B8352A;
+  --shadow:0 1px 2px rgba(13,40,51,.06),0 10px 30px rgba(13,40,51,.08);
+  --display:"Bricolage Grotesque","Avenir Next","Segoe UI",system-ui,sans-serif;
+  --body:"DM Sans","Segoe UI",system-ui,-apple-system,sans-serif;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0A1A21; --surface:#112630; --ink:#E7F1F3; --muted:#92AAB3; --line:#21404C;
+  --accent:#4CC9D2; --on-accent:#06242A; --accent-soft:#12353D; --danger:#FF8A7A;
+  --shadow:0 1px 2px rgba(0,0,0,.4),0 10px 30px rgba(0,0,0,.35); color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0A1A21; --surface:#112630; --ink:#E7F1F3; --muted:#92AAB3; --line:#21404C;
+  --accent:#4CC9D2; --on-accent:#06242A; --accent-soft:#12353D; --danger:#FF8A7A;
+  --shadow:0 1px 2px rgba(0,0,0,.4),0 10px 30px rgba(0,0,0,.35); color-scheme:dark}
+
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:76px}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 var(--body);-webkit-text-size-adjust:100%}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--surface);z-index:10}
+h1,h2,h3{font-family:var(--display);margin:0;text-wrap:balance;letter-spacing:-.015em}
+p{margin:0}
+a{color:inherit}
+.wrap{max-width:1120px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.num{font-variant-numeric:tabular-nums}
+
+/* header */
+header{position:sticky;top:env(safe-area-inset-top,0px);z-index:9;background:var(--surface);border-bottom:1px solid var(--line)}
+header .wrap{display:flex;align-items:center;justify-content:space-between;gap:12px;height:64px}
+.brand{font-family:var(--display);font-weight:800;font-size:1.35rem;text-decoration:none;letter-spacing:-.02em}
+.brand span{color:var(--accent)}
+.hnav{display:flex;align-items:center;gap:18px}
+.hnav a.link{text-decoration:none;font-weight:500;font-size:.95rem;color:var(--muted)}
+.hnav a.link:hover{color:var(--ink)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;background:var(--accent);color:var(--on-accent);border:0;border-radius:999px;padding:12px 22px;font:600 1rem var(--body);cursor:pointer;text-decoration:none;min-height:44px}
+.btn:hover{filter:brightness(1.08)}
+.btn.ghost{background:transparent;color:var(--ink);border:1.5px solid var(--line)}
+.btn.ghost:hover{border-color:var(--ink);filter:none}
+.btn.sm{padding:8px 16px;font-size:.92rem;min-height:40px}
+
+/* hero */
+.hero{padding-block:44px 36px}
+.hero .wrap{display:grid;grid-template-columns:1.15fr .85fr;gap:40px;align-items:center}
+.stamp{display:inline-block;background:var(--tag);color:var(--on-tag);font-weight:700;font-size:.9rem;padding:6px 14px;border-radius:8px;transform:rotate(-2deg);margin-bottom:18px}
+.hero h1{font-size:clamp(2.3rem,6.2vw,4.2rem);line-height:1.03;font-weight:800}
+.hero p.lead{margin-top:18px;font-size:1.12rem;color:var(--muted);max-width:34em}
+.hero .cta{display:flex;flex-wrap:wrap;gap:12px;margin-top:26px}
+.trio{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;align-items:end;min-width:0}
+.trio img{width:100%;aspect-ratio:3/4;object-fit:cover;border-radius:18px;display:block;background:var(--accent-soft)}
+.trio img:nth-child(2){margin-bottom:28px}
+.trio img:nth-child(1),.trio img:nth-child(3){margin-top:28px}
+
+/* steps */
+.steps{padding-block:12px 40px}
+.steps ol{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.steps li{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:18px;display:flex;gap:14px;align-items:flex-start;min-width:0}
+.steps .n{flex:none;width:34px;height:34px;border-radius:50%;background:var(--accent-soft);color:var(--accent);display:grid;place-items:center;font:800 1rem var(--display)}
+.steps b{display:block;font-family:var(--display);font-size:1.05rem;margin-bottom:2px}
+.steps span.t{color:var(--muted);font-size:.95rem}
+
+/* products */
+.sec-head{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:14px;margin-bottom:20px}
+.sec-head h2{font-size:clamp(1.6rem,4vw,2.2rem);font-weight:800}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{background:var(--surface);border:1.5px solid var(--line);color:var(--ink);border-radius:999px;padding:8px 16px;font:500 .95rem var(--body);cursor:pointer;min-height:40px}
+.chip[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:16px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:16px;overflow:hidden;display:flex;flex-direction:column;min-width:0}
+.card{transition:transform .25s ease,box-shadow .25s ease}
+.card:hover{transform:translateY(-4px);box-shadow:var(--shadow)}
+.card img{width:100%;aspect-ratio:1/1;object-fit:cover;display:block;background:var(--accent-soft);transition:transform .5s ease}
+.card:hover img{transform:scale(1.06)}
+.btn{transition:transform .15s ease,filter .15s ease}
+.btn:active{transform:scale(.96)}
+@media (prefers-reduced-motion:reduce){.card,.card img,.btn{transition:none}.card:hover,.card:hover img{transform:none}}
+.card .body{padding:14px 16px 16px;display:flex;flex-direction:column;gap:4px;flex:1}
+.card .cat{font-size:.85rem;color:var(--accent);font-weight:600}
+.card h3{font-size:1.08rem;line-height:1.25;font-weight:600}
+.card .size{color:var(--muted);font-size:.9rem}
+.card .desc{color:var(--muted);font-size:.92rem;margin-top:2px}
+.card .row{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:auto;padding-top:12px}
+.price{font-family:var(--display);font-weight:800;font-size:1.25rem}
+.card .inorder{font-size:.85rem;color:var(--accent);font-weight:600;min-height:1.3em}
+
+/* checkout */
+.checkout{padding-block:48px 56px}
+.cols{display:grid;grid-template-columns:1.15fr .85fr;gap:24px;align-items:start}
+.summary{background:var(--surface);border:1px solid var(--line);border-radius:20px;padding:20px;box-shadow:var(--shadow);order:2;position:sticky;top:calc(76px + env(safe-area-inset-top,0px));min-width:0}
+.form{order:1;min-width:0}
+.summary h3,.form h3{font-size:1.2rem;font-weight:800;margin-bottom:12px}
+.line{display:grid;grid-template-columns:1fr auto;gap:4px 12px;padding:12px 0;border-bottom:1px solid var(--line)}
+.line .ln{font-weight:500;font-size:.96rem;min-width:0}
+.line .lp{font-weight:700;text-align:right}
+.qty{display:inline-flex;align-items:center;gap:2px;margin-top:2px}
+.qty button{width:34px;height:34px;border-radius:50%;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);font-size:1.1rem;cursor:pointer;line-height:1}
+.qty button:hover{border-color:var(--ink)}
+.qty output{min-width:28px;text-align:center;font-weight:600}
+.total{display:flex;justify-content:space-between;align-items:baseline;padding-top:16px;font-weight:700}
+.total b{font-family:var(--display);font-size:1.6rem}
+.empty{color:var(--muted);padding:8px 0 4px}
+.fields{display:grid;gap:14px;background:var(--surface);border:1px solid var(--line);border-radius:20px;padding:20px}
+.f label.l{display:block;font-weight:600;font-size:.95rem;margin-bottom:6px}
+.f input,.f textarea{width:100%;padding:12px 14px;border:1.5px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font:inherit;min-height:46px}
+.f input:focus,.f textarea:focus{border-color:var(--accent);outline:none;box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 25%,transparent)}
+.pays{display:grid;gap:10px}
+label.pay{display:flex;gap:12px;align-items:flex-start;border:1.5px solid var(--line);border-radius:12px;padding:14px;cursor:pointer;background:var(--bg)}
+label.pay:has(input:checked){border-color:var(--accent);background:var(--accent-soft)}
+label.pay input{margin:4px 0 0;width:18px;height:18px;accent-color:var(--accent);flex:none}
+label.pay b{display:block}
+label.pay small{display:block;color:var(--muted);font-size:.9rem;margin-top:2px}
+.prepay{border:1.5px dashed var(--accent);border-radius:12px;padding:14px;font-size:.95rem}
+.prepay .big{font-family:var(--display);font-weight:800;font-size:1.15rem}
+.err{color:var(--danger);font-weight:600;min-height:1.4em}
+.done{margin-top:16px;border:1.5px solid var(--accent);background:var(--accent-soft);border-radius:16px;padding:18px;display:grid;gap:12px}
+.done h3{margin:0}
+.done textarea{width:100%;min-height:150px;border:1px solid var(--line);border-radius:10px;padding:10px;background:var(--surface);color:var(--ink);font:.88rem/1.45 var(--body);resize:vertical}
+.done .acts{display:flex;flex-wrap:wrap;gap:10px}
+
+/* footer + bar */
+footer{border-top:1px solid var(--line);background:var(--surface);padding-block:30px}
+footer .wrap{display:flex;flex-wrap:wrap;gap:20px 40px;justify-content:space-between;align-items:flex-start}
+footer .big{font-family:var(--display);font-weight:800;font-size:1.3rem}
+footer small{color:var(--muted)}
+.has-bar footer{padding-bottom:96px}
+.bar{position:fixed;left:0;right:0;bottom:0;z-index:8;background:var(--surface);border-top:1px solid var(--line);box-shadow:0 -6px 24px rgba(0,0,0,.08);padding-top:10px;padding-bottom:calc(10px + env(safe-area-inset-bottom,0px));padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.bar .in{max-width:1120px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.bar b{font-family:var(--display);font-size:1.15rem}
+
+@media (max-width:820px){
+  .hero .wrap{grid-template-columns:1fr;gap:28px}
+  .trio img:nth-child(1),.trio img:nth-child(3){margin-top:0}
+  .trio img:nth-child(2){margin-bottom:0}
+  .steps ol{grid-template-columns:1fr}
+  .cols{grid-template-columns:1fr}
+  .summary{position:static;order:0}
+  .form{order:1}
+  .hnav a.link{display:none}
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap">
+    <a class="brand" href="#top">Fresh<span>Cart</span></a>
+    <nav class="hnav" aria-label="Main">
+      <a class="link" href="#products">Products</a>
+      <a class="link" href="#checkout">Checkout</a>
+      <a class="btn sm" id="hwa" href="#" target="_blank" rel="noopener">WhatsApp us</a>
+    </nav>
+  </div>
+</header>
+
+<main id="top">
+  <section class="hero">
+    <div class="wrap">
+      <div>
+        <span class="stamp">Pre-order open</span>
+        <h1>Hair and body care, ordered in for you.</h1>
+        <p class="lead">Pick what you need and we order it in and deliver it in Bahrain. Pay in cash or with BENEFIT when it arrives, or pay up front to reserve it.</p>
+        <div class="cta">
+          <a class="btn" href="#products">Browse products</a>
+          <a class="btn ghost" id="hwa2" href="#" target="_blank" rel="noopener">Ask us on WhatsApp</a>
+        </div>
+      </div>
+      <div class="trio" aria-hidden="true">
+        <img src="img/p6.jpg" alt="">
+        <img src="img/p1.jpg" alt="">
+        <img src="img/p3.jpg" alt="">
+      </div>
+    </div>
+  </section>
+
+  <section class="steps">
+    <div class="wrap">
+      <ol>
+        <li><span class="n">1</span><div><b>Choose your products</b><span class="t">Add what you want and set the quantity.</span></div></li>
+        <li><span class="n">2</span><div><b>Place your pre-order</b><span class="t">Send it to us on WhatsApp. We order it in and confirm your delivery date.</span></div></li>
+        <li><span class="n">3</span><div><b>Pay your way</b><span class="t">Cash or BENEFIT on delivery, or pay now by BenefitPay.</span></div></li>
+      </ol>
+    </div>
+  </section>
+
+  <section id="products">
+    <div class="wrap">
+      <div class="sec-head">
+        <h2>Available to pre-order</h2>
+        <div class="chips" id="chips" role="group" aria-label="Filter products"></div>
+      </div>
+      <div class="grid" id="grid"></div>
+    </div>
+  </section>
+
+  <section class="checkout" id="checkout">
+    <div class="wrap">
+      <div class="sec-head"><h2>Checkout</h2></div>
+      <div class="cols">
+        <aside class="summary" aria-label="Your pre-order">
+          <h3>Your pre-order</h3>
+          <div id="lines"></div>
+          <div class="total"><span>Total</span><b class="num" id="total">BHD 0.000</b></div>
+        </aside>
+
+        <form class="form" id="form" novalidate>
+          <div class="fields">
+            <h3>Delivery details</h3>
+            <div class="f"><label class="l" for="name">Full name</label><input id="name" autocomplete="name"></div>
+            <div class="f"><label class="l" for="phone">Phone or WhatsApp number</label><input id="phone" type="tel" autocomplete="tel" inputmode="tel"></div>
+            <div class="f"><label class="l" for="addr">Delivery address</label><textarea id="addr" rows="2" autocomplete="street-address" placeholder="Flat or building, road, block, area"></textarea></div>
+
+            <h3 style="margin-top:6px">Payment</h3>
+            <div class="pays">
+              <label class="pay"><input type="radio" name="pay" value="Cash on delivery" checked><span><b>Cash on delivery</b><small>Pay in cash when your order arrives.</small></span></label>
+              <label class="pay"><input type="radio" name="pay" value="BENEFIT on delivery"><span><b>BENEFIT on delivery</b><small>Pay with your BENEFIT debit card or BenefitPay when your order arrives.</small></span></label>
+              <label class="pay"><input type="radio" name="pay" value="BENEFIT pre-pay (BenefitPay transfer)"><span><b>Pay now with BENEFIT</b><small>Transfer the total by BenefitPay now. Your order is reserved once we receive your payment.</small></span></label>
+            </div>
+            <div class="prepay" id="prepay" hidden>
+              Send <span class="big num" id="pp-total">BHD 0.000</span> by BenefitPay to <b class="num" id="pp-num"></b> (<span id="pp-name"></span>).<br>
+              Then place your pre-order and send us the payment screenshot on WhatsApp.
+            </div>
+
+            <div class="f"><label class="l" for="notes">Notes (optional)</label><textarea id="notes" rows="2"></textarea></div>
+            <p class="err" id="err" role="alert"></p>
+            <button type="submit" class="btn" id="send">Place pre-order</button>
+          </div>
+
+          <div class="done" id="done" hidden>
+            <h3>Your order is ready to send</h3>
+            <p id="donetxt"></p>
+            <div class="acts">
+              <a class="btn" id="wa" href="#" target="_blank" rel="noopener">Send order on WhatsApp</a>
+              <button type="button" class="btn ghost" id="copy">Copy order text</button>
+            </div>
+            <label class="l" for="ordtext" style="font-weight:600;font-size:.92rem">Order text</label>
+            <textarea id="ordtext" readonly></textarea>
+          </div>
+        </form>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div>
+      <div class="brand" style="font-size:1.25rem">Fresh<span>Cart</span></div>
+      <small>Hair and body care, pre-ordered for delivery in Bahrain.</small>
+    </div>
+    <div>
+      <small>Orders and questions on WhatsApp</small>
+      <div class="big num">+973 3994 4119</div>
+    </div>
+    <div>
+      <small>Payment</small>
+      <div>Cash on delivery, BENEFIT on delivery or BenefitPay up front</div>
+    </div>
+  </div>
+</footer>
+
+<div class="bar" id="bar" hidden>
+  <div class="in">
+    <div><span id="barcount"></span><br><b class="num" id="bartotal"></b></div>
+    <a class="btn" href="#checkout">Go to checkout</a>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+<script>
+var PHONE="97339944119", PAY_NUM="39944119", BRAND="FreshCart";
+var CUR="BHD", USD_BHD=0.380, MARKUP=0.5; // 1 USD = 0.380 BHD; price = cost x (1 + MARKUP), rounded up to the next 0.050 BHD
+// "usd" is YOUR COST on Amazon in US dollars; prices below are calculated from it.
+var P=[
+ {id:1,cat:"Hair care",n:"As I Am Leave-In Conditioner",s:"8 fl oz",usd:8.39,d:"Classic leave-in that softens and detangles.",img:"img/p1.jpg"},
+ {id:2,cat:"Hair care",n:"As I Am Coconut Water",s:"16 fl oz",usd:9.92,d:"Coconut, aloe vera and ceramides.",img:"img/p2.jpg"},
+ {id:3,cat:"Hair care",n:"As I Am Double Butter Daily Moisturizer",s:"16 oz",usd:14.99,d:"Rich daily moisturizer.",img:"img/p3.jpg"},
+ {id:4,cat:"Hair care",n:"As I Am Bond Leave-In Conditioner",s:"8 fl oz",usd:9.92,d:"Bond repair treatment for damaged hair.",img:"img/p4.jpg"},
+ {id:5,cat:"Hair care",n:"As I Am Curl Clarity Shampoo",s:"8 fl oz",usd:7.19,d:"Coconut, amla and tangerine. Gently cleanses.",img:"img/p5.jpg"},
+ {id:6,cat:"Body wash",n:"Dr. Squatch Men's Body Wash, Pine Tar",s:"14 oz",usd:32.95/2,d:"Real soap formula. Paraben, phthalate and sulfate free.",img:"img/p6.jpg"},
+ {id:7,cat:"Body wash",n:"Dr. Squatch Men's Body Wash, Coconut Castaway",s:"14 oz",usd:32.95/2,d:"Real soap formula. Paraben, phthalate and sulfate free.",img:"img/p7.jpg"},
+ {id:8,cat:"Body wash",n:"Dr. Squatch Men's Body Wash, Fresh Falls",s:"14 oz",usd:32.95/2,d:"Real soap formula. Paraben, phthalate and sulfate free.",img:"img/p8.jpg"},
+ {id:9,cat:"Body wash",n:"method Men's Body Wash, Sea + Surf",s:"28 fl oz",usd:12.47,d:"Soothing formula that leaves skin soft and moisturized. Made without parabens.",img:"img/p9.jpg"}
+];
+// prices in fils (1 BHD = 1000 fils)
+P.forEach(function(p){var cost=p.usd*USD_BHD*1000;p.fils=Math.ceil(cost*(1+MARKUP)/50-1e-9)*50});
+function money(f){return CUR+" "+(f/1000).toFixed(3)}
+function $(i){return document.getElementById(i)}
+var cart={}, cat="All";
+var waBase="https://wa.me/"+PHONE;
+$("hwa").href=waBase; $("hwa2").href=waBase;
+
+/* filter chips */
+var cats=["All","Hair care","Body wash"];
+$("chips").innerHTML=cats.map(function(c){return '<button type="button" class="chip" data-c="'+c+'" aria-pressed="'+(c===cat)+'">'+c+'</button>'}).join("");
+$("chips").addEventListener("click",function(e){
+  var c=e.target.getAttribute("data-c"); if(!c)return; cat=c;
+  Array.prototype.forEach.call($("chips").children,function(b){b.setAttribute("aria-pressed",b.getAttribute("data-c")===cat)});
+  drawGrid();
+  if(anim())gsap.from("#grid .card",{y:18,opacity:0,duration:.4,stagger:.05,ease:"power2.out",clearProps:"all"});
+});
+
+/* product grid */
+function drawGrid(){
+  $("grid").innerHTML=P.filter(function(p){return cat==="All"||p.cat===cat}).map(function(p){
+    return '<article class="card"><img src="'+p.img+'" alt="'+p.n+'" loading="lazy"><div class="body">'
+      +'<span class="cat">'+p.cat+'</span><h3>'+p.n+'</h3><span class="size">'+p.s+'</span><p class="desc">'+p.d+'</p>'
+      +'<div class="inorder" data-in="'+p.id+'"></div>'
+      +'<div class="row"><span class="price num">'+money(p.fils)+'</span><button type="button" class="btn sm" data-add="'+p.id+'">Pre-order</button></div></div></article>';
+  }).join("");
+  paintBadges();
+}
+function paintBadges(){
+  Array.prototype.forEach.call(document.querySelectorAll("[data-in]"),function(el){
+    var q=cart[el.getAttribute("data-in")]||0; el.textContent=q?("In your order: "+q):"";
+  });
+}
+$("grid").addEventListener("click",function(e){
+  var btn=e.target, id=btn.getAttribute("data-add"); if(!id)return;
+  cart[id]=(cart[id]||0)+1; update();
+  if(anim()){
+    gsap.fromTo(btn,{scale:.9},{scale:1,duration:.45,ease:"back.out(3)",clearProps:"transform"});
+    btn.textContent="Added";
+    setTimeout(function(){btn.textContent="Pre-order"},1100);
+  }
+});
+
+/* cart */
+function byId(id){return P.filter(function(p){return p.id==id})[0]}
+function totals(){var t=0,n=0;Object.keys(cart).forEach(function(k){t+=byId(k).fils*cart[k];n+=cart[k]});return {t:t,n:n}}
+function update(){
+  var keys=Object.keys(cart), h="";
+  if(!keys.length) h='<p class="empty">Nothing here yet. Add a product above to start your pre-order.</p>';
+  keys.forEach(function(k){var p=byId(k),q=cart[k];
+    h+='<div class="line"><div class="ln">'+p.n+' <span style="color:var(--muted)">('+p.s+')</span><div class="qty"><button type="button" data-m="'+k+'" aria-label="Remove one '+p.n+'">−</button><output class="num">'+q+'</output><button type="button" data-a="'+k+'" aria-label="Add one '+p.n+'">+</button></div></div><div class="lp num">'+money(p.fils*q)+'</div></div>';
+  });
+  $("lines").innerHTML=h;
+  var T=totals();
+  $("total").textContent=money(T.t);
+  $("bar").hidden=!T.n; document.body.classList.toggle("has-bar",!!T.n);
+  $("barcount").textContent=T.n+(T.n===1?" item":" items"); $("bartotal").textContent=money(T.t);
+  paintBadges(); payUI(); $("done").hidden=true;
+  if(T.n&&anim())gsap.fromTo(["#total","#bartotal"],{scale:1.12},{scale:1,duration:.35,ease:"back.out(3)",transformOrigin:"right center"});
+}
+$("lines").addEventListener("click",function(e){
+  var m=e.target.getAttribute("data-m"),a=e.target.getAttribute("data-a");
+  if(m){cart[m]--; if(cart[m]<1)delete cart[m]}
+  if(a){cart[a]++}
+  if(m||a)update();
+});
+
+/* payment */
+var PREPAY="BENEFIT pre-pay (BenefitPay transfer)";
+function payVal(){return document.querySelector('input[name="pay"]:checked').value}
+function payUI(){
+  $("prepay").hidden=payVal()!==PREPAY;
+  $("pp-total").textContent=money(totals().t);
+  $("pp-num").textContent=PAY_NUM; $("pp-name").textContent=BRAND;
+}
+Array.prototype.forEach.call(document.querySelectorAll('input[name="pay"]'),function(r){r.addEventListener("change",function(){payUI();$("done").hidden=true})});
+Array.prototype.forEach.call(document.querySelectorAll("#name,#phone,#addr,#notes"),function(r){r.addEventListener("input",function(){$("done").hidden=true})});
+
+/* place order: builds the WhatsApp message and a real link (nothing is sent from this page) */
+$("form").addEventListener("submit",function(e){
+  e.preventDefault(); $("err").textContent="";
+  var keys=Object.keys(cart);
+  if(!keys.length){$("err").textContent="Add at least one product to your order first.";return}
+  var name=$("name").value.trim(),phone=$("phone").value.trim(),addr=$("addr").value.trim();
+  if(!name||!phone||!addr){$("err").textContent="Enter your name, phone number and delivery address.";return}
+  var pay=payVal(), T=totals();
+  var msg="New PRE-ORDER\nName: "+name+"\nPhone: "+phone+"\nAddress: "+addr+"\nPayment: "+pay+"\n\nItems:\n";
+  keys.forEach(function(k){var p=byId(k);msg+="• "+cart[k]+" × "+p.n+" ("+p.s+") - "+money(p.fils*cart[k])+"\n"});
+  msg+="\nTotal: "+money(T.t)+(pay===PREPAY?" (paid up front by BenefitPay, screenshot to follow)":" (pay on delivery)");
+  var notes=$("notes").value.trim(); if(notes)msg+="\nNotes: "+notes;
+  $("ordtext").value=msg;
+  $("wa").href=waBase+"?text="+encodeURIComponent(msg);
+  $("donetxt").textContent=(pay===PREPAY
+    ? "Transfer "+money(T.t)+" to "+PAY_NUM+" by BenefitPay, then send this order and your payment screenshot on WhatsApp. Your order is reserved once we receive payment."
+    : "Send this order to us on WhatsApp to confirm it. Payment: "+pay+", "+money(T.t)+".");
+  $("done").hidden=false; $("done").scrollIntoView({behavior:"smooth",block:"nearest"});
+  if(anim())gsap.from("#done",{y:24,opacity:0,duration:.5,ease:"power2.out",clearProps:"all"});
+});
+$("copy").addEventListener("click",function(){
+  var t=$("ordtext"), b=$("copy");
+  function fallback(){t.focus();t.select()}
+  try{navigator.clipboard.writeText(t.value).then(function(){b.textContent="Copied";setTimeout(function(){b.textContent="Copy order text"},1800)},fallback)}catch(x){fallback()}
+});
+
+/* motion (GSAP): one entrance sequence in the hero; everything is fully visible if GSAP or motion is unavailable */
+var reduceMotion=window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+function anim(){return !!window.gsap&&!reduceMotion}
+
+drawGrid(); update();
+if(anim()){
+  gsap.from([".hero .stamp",".hero h1",".hero .lead",".hero .cta"],{y:24,opacity:0,duration:.7,ease:"power3.out",stagger:.12,clearProps:"all"});
+  gsap.from(".trio img",{y:40,opacity:0,scale:.94,duration:.8,ease:"power3.out",stagger:.1,delay:.25,clearProps:"all"});
+  // after the entrance, the three hero photos drift gently up and down
+  gsap.delayedCall(1.5,function(){
+    gsap.to(".trio img",{y:"-=10",duration:2.4,ease:"sine.inOut",yoyo:true,repeat:-1,stagger:{each:.5}});
+  });
+  // sections rise into place as they scroll into view (they stay readable at rest)
+  if(window.ScrollTrigger){
+    gsap.registerPlugin(ScrollTrigger);
+    var rv=".steps li, .card, .sec-head, .summary, .fields";
+    gsap.set(rv,{opacity:.35,y:36});
+    ScrollTrigger.batch(rv,{start:"top 94%",once:true,onEnter:function(b){
+      gsap.to(b,{opacity:1,y:0,duration:.6,ease:"power2.out",stagger:.08,overwrite:true,clearProps:"opacity,transform"});
+    }});
+  }
+}
+</script>
+
+</body>
+</html>
