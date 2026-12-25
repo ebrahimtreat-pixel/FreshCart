@@ -238,10 +238,11 @@ footer small{color:var(--muted)}
             <div class="f"><label class="l" for="notes">Notes (optional)</label><textarea id="notes" rows="2"></textarea></div>
             <p class="err" id="err" role="alert"></p>
             <button type="submit" class="btn" id="send">Place pre-order</button>
+            <p class="err" id="sendnote" style="color:inherit;opacity:.75"></p>
           </div>
 
           <div class="done" id="done" hidden>
-            <h3>Your order is ready to send</h3>
+            <h3 id="donehead">Your order is ready to send</h3>
             <p id="donetxt"></p>
             <div class="acts">
               <a class="btn" id="wa" href="#" target="_blank" rel="noopener">Send order on WhatsApp</a>
@@ -284,6 +285,8 @@ footer small{color:var(--muted)}
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
 <script>
 var PHONE="97339944119", PAY_NUM="39944119", BRAND="FreshCart";
+/* ORDER_ENDPOINT: paste your Formspree form URL here (https://formspree.io/f/xxxxxxxx). Orders are then emailed to you and saved in Formspree. Leave empty for WhatsApp-only orders. */
+var ORDER_ENDPOINT="";
 var CUR="BHD", USD_BHD=0.380, MARKUP=0.5; // 1 USD = 0.380 BHD; price = cost x (1 + MARKUP), rounded up to the next 0.050 BHD
 // "usd" is YOUR COST on Amazon in US dollars; prices below are calculated from it.
 var P=[
@@ -387,8 +390,30 @@ $("form").addEventListener("submit",function(e){
   keys.forEach(function(k){var p=byId(k);msg+="• "+cart[k]+" × "+p.n+" ("+p.s+") - "+money(p.fils*cart[k])+"\n"});
   msg+="\nTotal: "+money(T.t)+(pay===PREPAY?" (paid up front by BenefitPay, screenshot to follow)":" (pay on delivery)");
   var notes=$("notes").value.trim(); if(notes)msg+="\nNotes: "+notes;
+  var ref="FC-"+Date.now().toString(36).toUpperCase().slice(-5);
+  msg=msg.replace("New PRE-ORDER","New PRE-ORDER "+ref);
   $("ordtext").value=msg;
   $("wa").href=waBase+"?text="+encodeURIComponent(msg);
+  function showDone(saved){
+    $("donehead").textContent=saved?"Order "+ref+" received":"Your order is ready to send";
+    $("send").disabled=false; $("send").textContent="Place pre-order";
+    var tx=(pay===PREPAY
+      ? "Transfer "+money(T.t)+" to "+PAY_NUM+" by BenefitPay, then send your payment screenshot on WhatsApp. Your order is reserved once we receive payment."
+      : (saved?"We will message you on "+phone+" to confirm. Payment: "+pay+", "+money(T.t)+".":"Send this order to us on WhatsApp to confirm it. Payment: "+pay+", "+money(T.t)+"."));
+    $("donetxt").textContent=tx;
+    $("wa").textContent=saved?(pay===PREPAY?"Send payment screenshot on WhatsApp":"Message us on WhatsApp"):"Send order on WhatsApp";
+    $("done").hidden=false; $("done").scrollIntoView({behavior:"smooth",block:"nearest"});
+    if(anim())gsap.from("#done",{y:24,opacity:0,duration:.5,ease:"power2.out",clearProps:"all"});
+  }
+  if(ORDER_ENDPOINT){
+    $("send").disabled=true; $("send").textContent="Sending order…"; $("sendnote").textContent="";
+    var items=keys.map(function(k){var p=byId(k);return cart[k]+" x "+p.n+" ("+p.s+") "+money(p.fils*cart[k])}).join("; ");
+    fetch(ORDER_ENDPOINT,{method:"POST",headers:{"Content-Type":"application/json","Accept":"application/json"},
+      body:JSON.stringify({_subject:"New pre-order "+ref+" - "+money(T.t),order_id:ref,name:name,phone:phone,address:addr,payment:pay,items:items,total:money(T.t),notes:notes,message:msg})})
+    .then(function(r){if(!r.ok)throw new Error("bad");showDone(true)})
+    .catch(function(){$("sendnote").textContent="We could not send the order from here. Use the WhatsApp button below to send it instead.";showDone(false)});
+    return;
+  }
   $("donetxt").textContent=(pay===PREPAY
     ? "Transfer "+money(T.t)+" to "+PAY_NUM+" by BenefitPay, then send this order and your payment screenshot on WhatsApp. Your order is reserved once we receive payment."
     : "Send this order to us on WhatsApp to confirm it. Payment: "+pay+", "+money(T.t)+".");
